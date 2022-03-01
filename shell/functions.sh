@@ -12,6 +12,20 @@ path_prepend() {
     PATH="$1${PATH:+":$PATH"}"
 }
 
+random_char() {
+  chars='@#$%&_+=!'
+  echo -n ${chars:$((RANDOM % ${#chars})):1}
+}
+
+random_numbers() {
+  echo -n $(< /dev/urandom LC_ALL=C tr -dc 0-9 | head -c$1)
+}
+
+random_password() {
+  echo "$(($1-2))"
+  echo -n $(< /dev/urandom LC_ALL=C tr -dc [:upper:][:lower:] | head -c$(($1-2)) | echo "$(xargs)$(random_char)$(random_numbers 1)" | fold -w1 | shuf | tr -d '\n')
+}
+
 dtags_help() {
   echo " 
     List tags for a docker image available on Docker hub 
@@ -69,4 +83,12 @@ dptags () {
 
     curl -s https://registry.hub.docker.com/v2/repositories/${image}/tags | jq -r "[\"tags\",\"size\"],[\"====\",\"====\"],(.results[]${filter} | [.name,(.images[].size/1024/1024)]) | @tsv" | awk 'BEGIN{ FS=OFS="\t" }NR>2{ $2=sprintf("%.2f",$2) }1'
   fi
+}
+
+dns_to_ip() {
+  for domain in "$@"; do
+    for ip in `nslookup $domain | tail -n +3 | sed -n 's/Address:\s*//p'`;do
+      echo -n "$ip "
+    done
+  done
 }
