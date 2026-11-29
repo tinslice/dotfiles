@@ -39,7 +39,7 @@
   tool = vimdiff
 
 [pull]
-  #ff = only
+  ff = only
 
 [mergetool]
   keepBackup = false
@@ -69,3 +69,6 @@
 # Allow local customizations in the .gitconfig_local file
 [include]
   path = ~/.gitconfig_local
+
+[remote "origin"]
+	prune = true
